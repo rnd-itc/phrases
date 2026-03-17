@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>משפטי עוגן — כלי תמיכה לסטודנטים בחירום</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(170deg, #0F1923 0%, #1A2A3A 40%, #15202D 100%);
+    font-family: 'Noto Sans Hebrew', 'Heebo', sans-serif;
+    direction: rtl;
+    color: #fff;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+  @keyframes breatheIn { from { transform: scale(1); } to { transform: scale(1.6); } }
+  @keyframes breatheOut { from { transform: scale(1.6); } to { transform: scale(1); } }
+  @keyframes ripple {
+    0% { box-shadow: 0 0 0 0 rgba(74,144,164,0.3); }
+    100% { box-shadow: 0 0 0 40px rgba(74,144,164,0); }
+  }
+
+  /* Ambient blobs */
+  .blob-1 {
+    position: fixed; top: -120px; left: -120px;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,144,164,0.08) 0%, transparent 70%);
+    animation: pulse 8s ease-in-out infinite;
+    pointer-events: none; z-index: 0;
+  }
+  .blob-2 {
+    position: fixed; bottom: -80px; right: -80px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(123,104,174,0.06) 0%, transparent 70%);
+    animation: pulse 10s ease-in-out infinite 2s;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Header */
+  .header { padding: 44px 24px 24px; text-align: center; position: relative; z-index: 1; }
+  .header-icon { font-size: 44px; margin-bottom: 10px; animation: float 4s ease-in-out infinite; display: inline-block; }
+  .header h1 {
+    font-size: 34px; font-weight: 700;
+    background: linear-gradient(135deg, #fff 0%, #A8C8D8 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 10px;
+  }
+  .header p {
+    color: rgba(255,255,255,0.5); font-size: 15px; font-weight: 300;
+    line-height: 1.7; max-width: 360px; margin: 0 auto;
+  }
+
+  /* Quick Actions */
+  .quick-actions {
+    display: flex; gap: 10px; padding: 0 24px 20px;
+    justify-content: center; flex-wrap: wrap; position: relative; z-index: 1;
+  }
+  .action-btn {
+    border-radius: 12px; padding: 10px 20px;
+    font-size: 14px; font-family: 'Noto Sans Hebrew', sans-serif;
+    cursor: pointer; transition: all 0.25s ease; outline: none;
+  }
+  .action-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn.breathing {
+    background: rgba(74,144,164,0.15); border: 1px solid rgba(74,144,164,0.3); color: #4A90A4;
+  }
+  .action-btn.random {
+    background: rgba(123,104,174,0.15); border: 1px solid rgba(123,104,174,0.3); color: #7B68AE;
+  }
+  .action-btn.favs {
+    background: rgba(194,133,90,0.15); border: 1px solid rgba(194,133,90,0.3); color: #C2855A;
+  }
+  .action-btn.favs.active {
+    background: rgba(194,133,90,0.25); border-color: rgba(194,133,90,0.5);
+  }
+
+  /* Search */
+  .search-wrap { padding: 0 24px 20px; position: relative; z-index: 1; }
+  .search-input {
+    width: 100%; max-width: 520px; margin: 0 auto; display: block;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 14px 20px;
+    color: #fff; font-size: 15px; font-family: 'Noto Sans Hebrew', sans-serif;
+    direction: rtl; outline: none; transition: border-color 0.25s ease;
+  }
+  .search-input::placeholder { color: rgba(255,255,255,0.3); }
+  .search-input:focus { border-color: rgba(74,144,164,0.5); }
+
+  /* Category Grid */
+  .categories-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 14px; padding: 0 24px 36px;
+    max-width: 540px; margin: 0 auto; position: relative; z-index: 1;
+  }
+  .cat-card {
+    border: none; border-radius: 20px; padding: 30px 18px 24px;
+    cursor: pointer; text-align: center; direction: rtl;
+    position: relative; overflow: hidden;
+    transition: all 0.3s ease; outline: none;
+  }
+  .cat-card:hover { transform: translateY(-4px); filter: brightness(1.08); }
+  .cat-card:active { transform: scale(0.97); }
+  .cat-card .deco {
+    position: absolute; top: -20px; left: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+  .cat-card .icon { font-size: 38px; margin-bottom: 10px; position: relative; }
+  .cat-card .name {
+    color: #fff; font-size: 16px; font-weight: 600; position: relative;
+  }
+  .cat-card .count {
+    color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 6px; position: relative;
+  }
+
+  /* Sentence List */
+  .sentences-section {
+    padding: 0 24px 44px; max-width: 580px; margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+  .sentences-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+  }
+  .sentences-header-title {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sentences-header h2 { font-size: 20px; font-weight: 600; }
+  .back-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 8px 18px;
+    color: rgba(255,255,255,0.7); font-size: 14px;
+    font-family: 'Noto Sans Hebrew', sans-serif;
+    cursor: pointer; direction: rtl; transition: all 0.2s ease; outline: none;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.12); }
+
+  .sentence-card {
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 20px 24px;
+    cursor: pointer; transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    border: 1px solid rgba(255,255,255,0.06);
+    direction: rtl; position: relative; overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .sentence-card:hover { background: rgba(255,255,255,0.09); }
+  .sentence-card.expanded {
+    background: rgba(255,255,255,0.12); padding: 28px 24px;
+  }
+  .sentence-card .accent-bar {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 4px;
+    border-radius: 0 4px 4px 0; opacity: 0; transition: opacity 0.3s ease;
+  }
+  .sentence-card.expanded .accent-bar { opacity: 1; }
+  .sentence-text {
+    font-size: 17px; color: rgba(255,255,255,0.85);
+    font-weight: 400; line-height: 1.75; text-align: right;
+    transition: all 0.3s ease;
+  }
+  .sentence-card.expanded .sentence-text {
+    font-size: 22px; color: #fff; font-weight: 500;
+  }
+  .sentence-actions {
+    display: flex; gap: 10px; margin-top: 18px; justify-content: flex-start;
+    animation: fadeIn 0.3s ease;
+  }
+  .sentence-actions button {
+    border-radius: 10px; padding: 8px 16px; font-size: 14px;
+    font-family: 'Noto Sans Hebrew', sans-serif;
+    cursor: pointer; transition: all 0.2s ease; outline: none;
+  }
+  .sentence-actions .save-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+  }
+  .sentence-actions .save-btn.saved { color: #C2855A; border-color: #C2855A; background: rgba(194,133,90,0.15); }
+  .sentence-actions .copy-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+  }
+
+  .empty-state {
+    text-align: center; padding: 48px 20px;
+    color: rgba(255,255,255,0.4); font-size: 15px; line-height: 1.7;
+  }
+
+  /* Overlay */
+  .overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(15, 25, 35, 0.94);
+    backdrop-filter: blur(24px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    animation: fadeIn 0.4s ease;
+    padding: 24px;
+  }
+  .overlay .close-btn {
+    position: absolute; top: 24px; left: 24px;
+    background: rgba(255,255,255,0.1); border: none;
+    color: #fff; font-size: 20px; border-radius: 50%;
+    width: 48px; height: 48px; cursor: pointer;
+    transition: all 0.2s ease; outline: none;
+  }
+  .overlay .close-btn:hover { background: rgba(255,255,255,0.18); }
+
+  /* Breathing */
+  .breath-circle {
+    width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,144,164,0.4) 0%, rgba(74,144,164,0.05) 70%);
+    border: 2px solid rgba(74,144,164,0.5);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 4s ease-in-out, box-shadow 4s ease-in-out;
+  }
+  .breath-circle.exhale { transition-duration: 6s; }
+  .breath-circle.hold { transition-duration: 0.1s; }
+  .breath-count { font-size: 44px; font-weight: 300; }
+  .breath-phase { font-size: 18px; opacity: 0.9; margin-top: 6px; }
+  .breath-info { color: rgba(255,255,255,0.5); margin-top: 48px; font-size: 15px; }
+  .breath-desc {
+    color: rgba(255,255,255,0.35); margin-top: 14px; font-size: 13px;
+    max-width: 280px; text-align: center; line-height: 1.7;
+  }
+
+  /* Random */
+  .random-icon { font-size: 52px; margin-bottom: 18px; }
+  .random-label { font-size: 14px; margin-bottom: 26px; letter-spacing: 1px; }
+  .random-sentence {
+    font-size: 28px; font-weight: 500; line-height: 1.8;
+    max-width: 480px; text-align: center; animation: fadeIn 0.5s ease;
+  }
+  .random-btn {
+    margin-top: 44px; border: none; border-radius: 14px;
+    padding: 14px 40px; color: #fff; font-size: 16px;
+    font-family: 'Noto Sans Hebrew', sans-serif;
+    cursor: pointer; transition: all 0.25s ease; outline: none;
+  }
+  .random-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+  /* Footer */
+  .footer {
+    padding: 24px 24px 36px; text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    position: relative; z-index: 1;
+  }
+  .footer p {
+    color: rgba(255,255,255,0.22); font-size: 12px; line-height: 1.8;
+  }
+
+  /* Responsive */
+  @media (max-width: 400px) {
+    .categories-grid { grid-template-columns: 1fr; max-width: 300px; }
+    .header h1 { font-size: 28px; }
+    .random-sentence { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob-1"></div>
+<div class="blob-2"></div>
+
+<!-- Breathing Overlay -->
+<div class="overlay" id="breathingOverlay" style="display:none">
+  <button class="close-btn" onclick="closeBreathing()">✕</button>
+  <div class="breath-circle" id="breathCircle">
+    <div style="text-align:center; color:#fff">
+      <div class="breath-count" id="breathCount">4</div>
+      <div class="breath-phase" id="breathPhase">שאיפה</div>
+    </div>
+  </div>
+  <div class="breath-info">מחזורים שהושלמו: <span id="breathCycles">0</span></div>
+  <div class="breath-desc">נשימה מרגיעה בשיטת 4-4-6-2: שאיפה, עצירה, נשיפה איטית, עצירה קצרה</div>
+</div>
+
+<!-- Random Overlay -->
+<div class="overlay" id="randomOverlay" style="display:none">
+  <button class="close-btn" onclick="closeRandom()">✕</button>
+  <div style="text-align:center; direction:rtl; max-width:520px">
+    <div class="random-icon" id="randomIcon">⚓</div>
+    <div class="random-label" id="randomLabel" style="color:#4A90A4">עיגון בהווה</div>
+    <div class="random-sentence" id="randomSentence">אני כאן, עכשיו, ברגע הזה</div>
+    <button class="random-btn" id="randomBtn" onclick="pickRandom()">🎲 משפט נוסף</button>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-icon">⚓</div>
+  <h1>משפטי עוגן</h1>
+  <p>משפטים שעוזרים לעגן אותנו ברגעים של מצוקה וחוסר ודאות</p>
+</header>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <button class="action-btn breathing" onclick="openBreathing()">🫁 תרגול נשימה</button>
+  <button class="action-btn random" onclick="openRandom()">🎲 משפט אקראי</button>
+  <button class="action-btn favs" id="favsBtn" onclick="toggleFavsView()">💛 שמורים (<span id="favsCount">0</span>)</button>
+</div>
+
+<!-- Search -->
+<div class="search-wrap">
+  <input class="search-input" type="text" placeholder="🔍 חיפוש משפט..." id="searchInput" oninput="onSearch()">
+</div>
+
+<!-- Categories -->
+<div class="categories-grid" id="categoriesGrid"></div>
+
+<!-- Sentences -->
+<div class="sentences-section" id="sentencesSection" style="display:none">
+  <div class="sentences-header">
+    <div class="sentences-header-title">
+      <span id="sectionIcon" style="font-size:26px"></span>
+      <h2 id="sectionTitle"></h2>
+    </div>
+    <button class="back-btn" onclick="goBack()">→ חזרה</button>
+  </div>
+  <div id="sentencesList"></div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>
+    הכלי הזה הוא משאב תומך ואינו מהווה תחליף לטיפול מקצועי
+    <br>
+    במצוקה ניתן לפנות לקו החירום של ער"ן: 1201
+  </p>
+</footer>
+
+<script>
+// ── Data ──
+const CATEGORIES = [
+  {
+    id: "grounding", name: "עיגון בהווה", icon: "⚓", color: "#4A90A4",
+    gradient: "linear-gradient(135deg, #4A90A4 0%, #2C6975 100%)",
+    sentences: [
+      "אני כאן, עכשיו, ברגע הזה",
+      "הרגליים שלי על הרצפה, אני מחובר/ת לאדמה",
+      "אני נושם/ת — אוויר נכנס, אוויר יוצא",
+      "אני יכול/ה לראות, לשמוע ולהרגיש את הסביבה שלי",
+      "הרגע הזה הוא זמני, ואני נמצא/ת בו",
+      "הגוף שלי נמצא במקום בטוח ברגע זה",
+      "אני מרגיש/ה את הכיסא שמחזיק אותי",
+      "יש חמישה דברים שאני רואה סביבי עכשיו"
+    ]
+  },
+  {
+    id: "regulation", name: "ויסות רגשי", icon: "🌊", color: "#7B68AE",
+    gradient: "linear-gradient(135deg, #7B68AE 0%, #5B4A8A 100%)",
+    sentences: [
+      "מותר לי להרגיש מה שאני מרגיש/ה",
+      "הרגשות שלי הם תגובה טבעית למצב לא טבעי",
+      "אני לא הרגש שלי — אני גדול/ה ממנו",
+      "הגל הרגשי עולה, אבל הוא גם יורד",
+      "אני יכול/ה להכיל את מה שעובר עליי",
+      "לאט, בקצב שלי, צעד אחר צעד",
+      "אני מאפשר/ת לעצמי להאט ברגע הזה",
+      "הלב שלי פועם — וזה בסדר שהוא פועם מהר עכשיו"
+    ]
+  },
+  {
+    id: "connection", name: "חיבור וקשר", icon: "🤝", color: "#C2855A",
+    gradient: "linear-gradient(135deg, #C2855A 0%, #A06B3F 100%)",
+    sentences: [
+      "אני לא לבד/ה בזה",
+      "יש אנשים שאכפת להם ממני",
+      "אני יכול/ה לבקש עזרה, וזה בסדר",
+      "אנחנו עוברים את זה יחד",
+      "הקהילה שלי חזקה, ואני חלק ממנה",
+      "יש מישהו שאני יכול/ה לדבר איתו עכשיו",
+      "אני מוקף/ת באנשים שעוברים חוויה דומה",
+      "הקשר בינינו הוא מקור של כוח"
+    ]
+  },
+  {
+    id: "empowerment", name: "חוסן והעצמה", icon: "🌱", color: "#5A9E6F",
+    gradient: "linear-gradient(135deg, #5A9E6F 0%, #3D7A52 100%)",
+    sentences: [
+      "עברתי דברים קשים בעבר ושרדתי",
+      "יש בי כוח שאני לפעמים שוכח/ת",
+      "אני בוחר/ת לקחת צעד אחד קטן קדימה",
+      "המשבר הזה לא מגדיר מי אני",
+      "אני יכול/ה לעשות דבר אחד קטן עכשיו שיעזור לי",
+      "הסיפור שלי עוד לא נגמר",
+      "כל יום שעובר מקרב אותי להרגשה טובה יותר",
+      "יש בי משאבים פנימיים שכבר עזרו לי פעם"
+    ]
+  }
+];
+
+// ── State ──
+let favorites = new Set();
+let expandedCard = null;
+let currentView = "categories"; // categories | list | favs | search
+let currentCatId = null;
+let breathInterval = null;
+let breathCycles = 0;
+
+// ── Init ──
+function init() {
+  renderCategories();
+  try {
+    const saved = localStorage.getItem("anchor_favs");
+    if (saved) { favorites = new Set(JSON.parse(saved)); updateFavsCount(); }
+  } catch(e) {}
+}
+
+function saveFavs() {
+  try { localStorage.setItem("anchor_favs", JSON.stringify([...favorites])); } catch(e) {}
+}
+
+function updateFavsCount() {
+  document.getElementById("favsCount").textContent = favorites.size;
+}
+
+// ── Categories Grid ──
+function renderCategories() {
+  const grid = document.getElementById("categoriesGrid");
+  grid.innerHTML = "";
+  CATEGORIES.forEach((cat, i) => {
+    const btn = document.createElement("button");
+    btn.className = "cat-card";
+    btn.style.background = cat.gradient;
+    btn.style.boxShadow = `0 8px 32px ${cat.color}25`;
+    btn.style.animation = `slideUp 0.4s ease ${i * 0.1}s both`;
+    btn.innerHTML = `
+      <div class="deco"></div>
+      <div class="icon">${cat.icon}</div>
+      <div class="name">${cat.name}</div>
+      <div class="count">${cat.sentences.length} משפטים</div>
+    `;
+    btn.onclick = () => openCategory(cat.id);
+    grid.appendChild(btn);
+  });
+}
+
+// ── Open Category ──
+function openCategory(catId) {
+  currentView = "list";
+  currentCatId = catId;
+  const cat = CATEGORIES.find(c => c.id === catId);
+  document.getElementById("categoriesGrid").style.display = "none";
+  document.getElementById("sentencesSection").style.display = "block";
+  document.getElementById("sectionIcon").textContent = cat.icon;
+  document.getElementById("sectionTitle").textContent = cat.name;
+  document.getElementById("searchInput").value = "";
+  renderSentences(cat.sentences.map(s => ({ sentence: s, cat })));
+}
+
+// ── Favs View ──
+function toggleFavsView() {
+  if (currentView === "favs") { goBack(); return; }
+  currentView = "favs";
+  currentCatId = null;
+  document.getElementById("favsBtn").classList.add("active");
+  document.getElementById("categoriesGrid").style.display = "none";
+  document.getElementById("sentencesSection").style.display = "block";
+  document.getElementById("sectionIcon").textContent = "";
+  document.getElementById("sectionTitle").textContent = "💛 המשפטים השמורים שלי";
+  document.getElementById("searchInput").value = "";
+
+  const items = [];
+  CATEGORIES.forEach(cat => {
+    cat.sentences.forEach(s => {
+      if (favorites.has(s)) items.push({ sentence: s, cat });
+    });
+  });
+  renderSentences(items, "עדיין לא שמרת משפטים. לחצ/י על משפט כדי לשמור אותו 💛");
+}
+
+// ── Search ──
+function onSearch() {
+  const term = document.getElementById("searchInput").value.trim();
+  if (!term) {
+    goBack();
+    return;
+  }
+  currentView = "search";
+  currentCatId = null;
+  document.getElementById("favsBtn").classList.remove("active");
+  document.getElementById("categoriesGrid").style.display = "none";
+  document.getElementById("sentencesSection").style.display = "block";
+  document.getElementById("sectionIcon").textContent = "";
+  document.getElementById("sectionTitle").textContent = `תוצאות חיפוש: "${term}"`;
+
+  const items = [];
+  CATEGORIES.forEach(cat => {
+    cat.sentences.forEach(s => {
+      if (s.includes(term)) items.push({ sentence: s, cat });
+    });
+  });
+  renderSentences(items, "לא נמצאו משפטים");
+}
+
+// ── Back ──
+function goBack() {
+  currentView = "categories";
+  currentCatId = null;
+  expandedCard = null;
+  document.getElementById("favsBtn").classList.remove("active");
+  document.getElementById("categoriesGrid").style.display = "grid";
+  document.getElementById("sentencesSection").style.display = "none";
+  document.getElementById("searchInput").value = "";
+}
+
+// ── Render Sentences ──
+function renderSentences(items, emptyMsg) {
+  expandedCard = null;
+  const list = document.getElementById("sentencesList");
+  list.innerHTML = "";
+
+  if (items.length === 0) {
+    list.innerHTML = `<div class="empty-state">${emptyMsg || "לא נמצאו משפטים"}</div>`;
+    return;
+  }
+
+  items.forEach((item, i) => {
+    const card = document.createElement("div");
+    card.className = "sentence-card";
+    card.style.animation = `slideUp 0.4s ease ${i * 0.05}s both`;
+    card.style.borderColor = "rgba(255,255,255,0.06)";
+    card.dataset.sentence = item.sentence;
+    card.dataset.color = item.cat.color;
+
+    card.innerHTML = `
+      <div class="accent-bar" style="background:${item.cat.color}"></div>
+      <div class="sentence-text">${item.sentence}</div>
+      <div class="sentence-actions" style="display:none">
+        <button class="save-btn ${favorites.has(item.sentence) ? 'saved' : ''}" onclick="event.stopPropagation(); toggleFav(this, '${item.sentence.replace(/'/g, "\\'")}')">
+          ${favorites.has(item.sentence) ? '💛 נשמר' : '🤍 שמור לי'}
+        </button>
+        <button class="copy-btn" onclick="event.stopPropagation(); copySentence(this, '${item.sentence.replace(/'/g, "\\'")}')">
+          📋 העתק
+        </button>
+      </div>
+    `;
+    card.onclick = () => toggleExpand(card);
+    list.appendChild(card);
+  });
+}
+
+function toggleExpand(card) {
+  const wasExpanded = card.classList.contains("expanded");
+
+  // Collapse all
+  document.querySelectorAll(".sentence-card.expanded").forEach(c => {
+    c.classList.remove("expanded");
+    c.style.borderColor = "rgba(255,255,255,0.06)";
+    c.querySelector(".sentence-actions").style.display = "none";
+  });
+
+  if (!wasExpanded) {
+    card.classList.add("expanded");
+    card.style.borderColor = card.dataset.color + "60";
+    card.querySelector(".sentence-actions").style.display = "flex";
+  }
+}
+
+function toggleFav(btn, sentence) {
+  if (favorites.has(sentence)) {
+    favorites.delete(sentence);
+    btn.className = "save-btn";
+    btn.textContent = "🤍 שמור לי";
+  } else {
+    favorites.add(sentence);
+    btn.className = "save-btn saved";
+    btn.textContent = "💛 נשמר";
+  }
+  updateFavsCount();
+  saveFavs();
+
+  // If we're in favs view, re-render
+  if (currentView === "favs") toggleFavsView();
+}
+
+function copySentence(btn, sentence) {
+  navigator.clipboard?.writeText(sentence).then(() => {
+    btn.textContent = "✓ הועתק";
+    setTimeout(() => { btn.textContent = "📋 העתק"; }, 1500);
+  });
+}
+
+// ── Breathing ──
+function openBreathing() {
+  document.getElementById("breathingOverlay").style.display = "flex";
+  breathCycles = 0;
+  document.getElementById("breathCycles").textContent = "0";
+  startBreathing();
+}
+
+function closeBreathing() {
+  document.getElementById("breathingOverlay").style.display = "none";
+  clearInterval(breathInterval);
+}
+
+function startBreathing() {
+  const phases = [
+    { name: "שאיפה", duration: 4, scale: 1.55 },
+    { name: "עצירה", duration: 4, scale: 1.55 },
+    { name: "נשיפה", duration: 6, scale: 1 },
+    { name: "עצירה", duration: 2, scale: 1 }
+  ];
+  let phaseIdx = 0;
+  let tick = phases[0].duration;
+
+  const circle = document.getElementById("breathCircle");
+  const countEl = document.getElementById("breathCount");
+  const phaseEl = document.getElementById("breathPhase");
+
+  function applyPhase() {
+    const p = phases[phaseIdx];
+    phaseEl.textContent = p.name;
+    circle.style.transform = `scale(${p.scale})`;
+    circle.style.boxShadow = `0 0 ${p.scale * 40}px rgba(74,144,164,${p.scale * 0.3})`;
+
+    circle.className = "breath-circle";
+    if (p.name === "נשיפה") circle.classList.add("exhale");
+    else if (p.name === "עצירה") circle.classList.add("hold");
+  }
+
+  countEl.textContent = tick;
+  applyPhase();
+
+  clearInterval(breathInterval);
+  breathInterval = setInterval(() => {
+    tick--;
+    if (tick <= 0) {
+      phaseIdx = (phaseIdx + 1) % phases.length;
+      if (phaseIdx === 0) {
+        breathCycles++;
+        document.getElementById("breathCycles").textContent = breathCycles;
+      }
+      tick = phases[phaseIdx].duration;
+      applyPhase();
+    }
+    countEl.textContent = tick;
+  }, 1000);
+}
+
+// ── Random ──
+function openRandom() {
+  document.getElementById("randomOverlay").style.display = "flex";
+  pickRandom();
+}
+
+function closeRandom() {
+  document.getElementById("randomOverlay").style.display = "none";
+}
+
+function pickRandom() {
+  const cat = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+  const sentence = cat.sentences[Math.floor(Math.random() * cat.sentences.length)];
+  document.getElementById("randomIcon").textContent = cat.icon;
+  document.getElementById("randomLabel").textContent = cat.name;
+  document.getElementById("randomLabel").style.color = cat.color;
+  const sEl = document.getElementById("randomSentence");
+  sEl.textContent = sentence;
+  sEl.style.animation = "none";
+  sEl.offsetHeight; // trigger reflow
+  sEl.style.animation = "fadeIn 0.5s ease";
+
+  const btn = document.getElementById("randomBtn");
+  btn.style.background = cat.gradient;
+  btn.style.boxShadow = `0 8px 24px ${cat.color}40`;
+}
+
+// ── Start ──
+init();
+</script>
+</body>
+</html>
